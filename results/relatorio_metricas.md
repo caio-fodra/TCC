@@ -1,6 +1,6 @@
 # Relatorio de metricas (versao plana)
 
-Uma secao por dimensao da Secao 3.4. Estabilidade = razao parafrase / canonico (1 = sem mudanca; abaixo de 1 = queda).
+Uma secao por dimensao da Secao 3.4. Delta de acuracia/campo = canonico - parafrase (positivo = queda).
 
 ## 1. Acuracia por correspondencia exata (3.4.1)
 
@@ -11,12 +11,12 @@ Uma secao por dimensao da Secao 3.4. Estabilidade = razao parafrase / canonico (
 | LLM+RAG | C_original | 100 | 81 | 81.0% | [72.2; 87.5] |
 | LLM+RAG | C_parafrase | 100 | 85 | 85.0% | [76.7; 90.7] |
 
-**Estabilidade (razao da acuracia exata, parafrase / canonico).**
+**Estabilidade (delta da acuracia exata).**
 
-| Arquitetura | Canonico | Parafrase | Razao |
+| Arquitetura | Canonico | Parafrase | Delta |
 |---|---:|---:|---:|
-| rasa | 100.0% | 39.0% | 0.39 |
-| llm_rag | 81.0% | 85.0% | 1.05 |
+| rasa | 100.0% | 39.0% | +61.0 pp |
+| llm_rag | 81.0% | 85.0% | -4.0 pp |
 
 ## 2. Desempenho por campo (3.4.2)
 

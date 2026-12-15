@@ -8,10 +8,10 @@ Comparação pareada de duas arquiteturas que convertem um comando da prova GPSR
 
 ## Resultados
 
-| Arquitetura | Acurácia (canônicos) | Acurácia (paráfrases) | Estabilidade (paráfrase / canônico) | Latência mediana (canônicos / paráfrases) |
+| Arquitetura | Acurácia (canônicos) | Acurácia (paráfrases) | Estabilidade (Δ = canônico − paráfrase) | Latência mediana (canônicos / paráfrases) |
 |---|---:|---:|---:|---:|
-| Rasa | 100% | 39% | 0,39 | 0,012 s / 0,012 s |
-| LLM+RAG | 81% | 85% | 1,05 | 10,69 s / 9,60 s |
+| Rasa | 100% | 39% | +61,0 p.p. | 0,012 s / 0,012 s |
+| LLM+RAG | 81% | 85% | −4,0 p.p. | 10,69 s / 9,60 s |
 
 Acurácia por correspondência exata (todos os campos certos). Latência em CPU (Intel Core i5-10210U, 12 GB, sem GPU). Tabelas completas, intervalos de confiança e testes estatísticos em [`results/relatorio_metricas.md`](results/relatorio_metricas.md).
 
@@ -188,7 +188,7 @@ python -m tcc.run_experiment --consolidar   # results/metricas.json e results/di
 python -m tcc.report                        # results/relatorio_metricas.md
 ```
 
-A estabilidade é a razão entre a acurácia nas paráfrases e nos comandos canônicos (1 = sem mudança; abaixo de 1 = queda). Até a v1.0, o relatório mostrava a diferença em pontos percentuais; as novas execuções gravam os dois em `results/metricas.json` (o arquivo versionado, da v1.0, tem só a diferença).
+A estabilidade é a diferença Δ = Acurácia(canônico) − Acurácia(paráfrase), em pontos percentuais (Equação 5 do TCC): valor positivo indica queda nas paráfrases; negativo, ganho. As novas execuções gravam também, em `results/metricas.json`, a razão paráfrase/canônico, só como indicador auxiliar (o arquivo versionado, da v1.0, tem só a diferença).
 
 **7. Testes** (ambiente 3.12, com os arquivos de terceiros no lugar):
 

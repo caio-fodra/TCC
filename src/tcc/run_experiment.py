@@ -99,8 +99,8 @@ def consolidar() -> None:
             "latencia": avaliar_latencia(regs),
         }
 
-    # Indicador de estabilidade (razao = parafrase / original), so da acuracia exata. O delta fica
-    # gravado por rastreabilidade com a versao v1.0.
+    # Indicador de estabilidade (delta = original - parafrase), so da acuracia exata. A razao
+    # parafrase / original e gravada so como indicador auxiliar.
     estab = {}
     for arq in ("rasa", "llm_rag"):
         o, p = f"{arq}_original", f"{arq}_parafrase"
