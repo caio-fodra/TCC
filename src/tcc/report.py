@@ -26,8 +26,8 @@ def _s(x, casas=4):
 
 def gerar(m: dict) -> str:
     L = ["# Relatorio de metricas (versao plana)", "",
-         "Uma secao por dimensao da Secao 3.4. Delta de acuracia/campo = canonico - parafrase "
-         "(positivo = queda).", ""]
+         "Uma secao por dimensao da Secao 3.4. Estabilidade = razao parafrase / canonico "
+         "(1 = sem mudanca; abaixo de 1 = queda).", ""]
     pe = m["por_execucao"]
     presentes = [e for e in ORDEM if e in pe]
 
@@ -43,12 +43,15 @@ def gerar(m: dict) -> str:
                  f"[{ic[0]:.1f}; {ic[1]:.1f}] |")
     L.append("")
     if m.get("estabilidade"):
-        L += ["**Estabilidade (delta da acuracia exata).**", "",
-              "| Arquitetura | Canonico | Parafrase | Delta |", "|---|---:|---:|---:|"]
+        L += ["**Estabilidade (razao da acuracia exata, parafrase / canonico).**", "",
+              "| Arquitetura | Canonico | Parafrase | Razao |", "|---|---:|---:|---:|"]
         for arq, d in m["estabilidade"].items():
             ac = d["acuracia_exata"]
+            r = ac.get("razao")
+            if r is None and ac.get("original"):
+                r = ac["parafrase"] / ac["original"]  # metricas.json da v1.0 nao grava a razao
             L.append(f"| {arq} | {_pct(ac['original'])} | {_pct(ac['parafrase'])} | "
-                     f"{ac['delta_pp']:+.1f} pp |")
+                     f"{r:.2f} |" if r is not None else f"| {arq} | -- | -- | -- |")
         L.append("")
 
     # 2. Por campo

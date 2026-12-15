@@ -1,0 +1,27 @@
+name: testes
+
+# Roda os testes e refaz as metricas do Capitulo 4 a partir das saidas gravadas em results/execucoes/.
+# Nao usa Rasa nem Ollama: confere o codigo de avaliacao e os numeros publicados.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Arquivos de terceiros (commits fixados)
+        run: bash scripts/baixar_terceiros.sh
+      - name: Dependencias
+        run: |
+          pip install -r requirements.txt
+          pip install -e .
+      - name: Testes
+        run: python -m pytest -q
+      - name: Metricas recalculadas batem com results/
+        run: python scripts/reproduzir_metricas.py

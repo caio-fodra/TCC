@@ -23,7 +23,7 @@ import time
 from tcc import config
 from tcc.domain import canon_basico, carregar_dominio
 from tcc.evaluate import (acertos_por_comando, avaliar_exata, avaliar_latencia, avaliar_por_campo,
-                          delta, divergencias)
+                          delta, divergencias, razao)
 from tcc.io_utils import descrever_ambiente, gravar_json, gravar_jsonl, ler_jsonl
 from tcc.stats import aplicar_familia, mcnemar_exato, wilcoxon_pareado
 
@@ -99,7 +99,8 @@ def consolidar() -> None:
             "latencia": avaliar_latencia(regs),
         }
 
-    # Indicador de estabilidade (delta = original - parafrase), so da acuracia exata.
+    # Indicador de estabilidade (razao = parafrase / original), so da acuracia exata. O delta fica
+    # gravado por rastreabilidade com a versao v1.0.
     estab = {}
     for arq in ("rasa", "llm_rag"):
         o, p = f"{arq}_original", f"{arq}_parafrase"
@@ -107,6 +108,7 @@ def consolidar() -> None:
             mo, mp = metricas["por_execucao"][o], metricas["por_execucao"][p]
             estab[arq] = {
                 "acuracia_exata": {"original": mo["exata"]["acuracia"], "parafrase": mp["exata"]["acuracia"],
+                                   "razao": razao(mo["exata"]["acuracia"], mp["exata"]["acuracia"]),
                                    "delta_pp": 100 * delta(mo["exata"]["acuracia"], mp["exata"]["acuracia"])},
             }
     metricas["estabilidade"] = estab

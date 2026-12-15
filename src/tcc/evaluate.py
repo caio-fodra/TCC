@@ -3,7 +3,8 @@
 Tres dimensoes: acuracia por correspondencia exata (com intervalo de Wilson), desempenho por
 campo (acuracia = revocacao, mais precisao e F1) e latencia (descritivas). `divergencias` lista os
 casos em que a saida difere do gabarito, para a analise de erros. A estabilidade frente a
-parafrases e um indicador derivado (delta), nao uma metrica a parte.
+parafrases e um indicador derivado (razao parafrase/canonico; o delta fica por rastreabilidade),
+nao uma metrica a parte.
 
 Registro de execucao esperado (um por comando):
     {"id", "texto", "gabarito": {...}, "saida": {"registro": {...}, "latencia_s", "erro", ...}}
@@ -130,3 +131,10 @@ def divergencias(registros: list[dict]) -> list[dict]:
 
 def delta(valor_original: float, valor_parafrase: float) -> float:
     return valor_original - valor_parafrase
+
+
+def razao(valor_original: float, valor_parafrase: float) -> float | None:
+    """Razao de estabilidade (Equacao 5 do TCC): 1 = sem mudanca; < 1 = queda; > 1 = ganho."""
+    if not valor_original:
+        return None
+    return valor_parafrase / valor_original

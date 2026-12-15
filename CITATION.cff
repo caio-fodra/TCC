@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "Se usar este código ou estes dados, cite o trabalho como abaixo."
+title: "Rasa e LLM+RAG na interpretação de comandos da RoboCup@Home"
+type: software
+authors:
+  - family-names: Fodra
+    given-names: Caio Augusto Prato
+license: MIT
+repository-code: "https://github.com/caio-fodra/TCC"
+version: "1.1"
+keywords:
+  - RoboCup@Home
+  - GPSR
+  - Rasa
+  - retrieval-augmented generation
+  - large language models
+  - natural language understanding
+preferred-citation:
+  type: thesis
+  title: "Avaliação comparativa entre uma arquitetura baseada em intenção e entidade com Rasa e uma arquitetura LLM+RAG para interpretação de comandos textuais em robôs de serviço"
+  authors:
+    - family-names: Fodra
+      given-names: Caio Augusto Prato
+  year: 2026
+  institution:
+    name: "Universidade Tecnológica Federal do Paraná"
+    city: Curitiba
+    country: BR
+  notes: "Trabalho de Conclusão de Curso, Bacharelado em Sistemas de Informação. Orientador: João Alberto Fabro."

@@ -1,5 +1,48 @@
 # Rasa e LLM+RAG na interpretação de comandos da RoboCup@Home
 
+[![testes](https://github.com/caio-fodra/TCC/actions/workflows/testes.yml/badge.svg)](https://github.com/caio-fodra/TCC/actions/workflows/testes.yml)
+
+Comparação pareada de duas arquiteturas que convertem um comando da prova GPSR da RoboCup@Home em um registro estruturado (ação e campos): **Rasa** (intenções e entidades) e **LLM+RAG** (Qwen3:4B-Instruct local, via Ollama, com uma base de conhecimento do domínio). As duas foram avaliadas nos mesmos 100 comandos canônicos e nas 100 paráfrases desses comandos.
+
+*In English:* paired comparison of a Rasa intent/entity pipeline and a local LLM+RAG pipeline (Qwen3-4B-Instruct via Ollama) for parsing RoboCup@Home GPSR commands into structured records, on 100 canonical commands and 100 LLM-written paraphrases. Rasa gets all canonical commands right but only 39% of the paraphrases; LLM+RAG stays at 81–85% on both, at about 10 s per command on CPU.
+
+## Resultados
+
+| Arquitetura | Acurácia (canônicos) | Acurácia (paráfrases) | Estabilidade (paráfrase / canônico) | Latência mediana (canônicos / paráfrases) |
+|---|---:|---:|---:|---:|
+| Rasa | 100% | 39% | 0,39 | 0,012 s / 0,012 s |
+| LLM+RAG | 81% | 85% | 1,05 | 10,69 s / 9,60 s |
+
+Acurácia por correspondência exata (todos os campos certos). Latência em CPU (Intel Core i5-10210U, 12 GB, sem GPU). Tabelas completas, intervalos de confiança e testes estatísticos em [`results/relatorio_metricas.md`](results/relatorio_metricas.md).
+
+## Conferir os resultados em um minuto
+
+Sem Rasa, sem Ollama e sem GPU: o script abaixo refaz todas as métricas, os testes estatísticos e a lista de divergências a partir das saídas gravadas em `results/execucoes/` (o registro produzido e a latência de cada comando) e compara com os arquivos de `results/`.
+
+```bash
+bash scripts/baixar_terceiros.sh        # gerador oficial e arquivos do domínio, nos commits usados
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt && pip install -e .
+python -m pytest -q                     # testes
+python scripts/reproduzir_metricas.py   # "OK: ... batem com results/"
+```
+
+O mesmo roteiro roda a cada *push* no GitHub Actions (selo acima).
+
+## Para consultar sem rodar nada
+
+| O quê | Onde |
+|---|---|
+| Os 100 comandos, as 100 paráfrases (com o nível) e o gabarito | [`docs/comandos_e_parafrases.md`](docs/comandos_e_parafrases.md) |
+| Os 84 documentos da base de conhecimento | [`docs/base_conhecimento.md`](docs/base_conhecimento.md) |
+| O *prompt* e as opções da arquitetura LLM+RAG | [`docs/prompt_llm_rag.md`](docs/prompt_llm_rag.md) |
+| Todas as métricas | [`results/relatorio_metricas.md`](results/relatorio_metricas.md) |
+| Cada erro, com a saída e o gabarito | [`results/divergencias.jsonl`](results/divergencias.jsonl) |
+
+As três páginas de `docs/` são geradas por `scripts/gerar_docs.py` a partir de `data/` e de `src/tcc/`.
+
+## Sobre o trabalho
+
 Código, dados e resultados do Trabalho de Conclusão de Curso:
 
 - **Título:** "Avaliação comparativa entre uma arquitetura baseada em intenção e entidade com Rasa e uma arquitetura LLM+RAG para interpretação de comandos textuais em robôs de serviço".
@@ -7,12 +50,7 @@ Código, dados e resultados do Trabalho de Conclusão de Curso:
 - **Orientador:** Prof. Dr. João Alberto Fabro.
 - **Curso:** Bacharelado em Sistemas de Informação, Universidade Tecnológica Federal do Paraná (UTFPR), Câmpus Curitiba, 2026.
 
-## O que é
-
-O trabalho compara duas arquiteturas que convertem um comando textual em um registro estruturado (ação e campos):
-
-1. **Rasa**, com classificação de intenções e extração de entidades;
-2. **LLM+RAG**, com o modelo Qwen3:4B-Instruct executado localmente pelo Ollama e uma base de conhecimento do domínio.
+## Desenho do experimento
 
 **Conjuntos de teste:**
 - 100 comandos canônicos de uma única ação, gerados pela gramática do gerador oficial de comandos da prova GPSR;
@@ -64,19 +102,10 @@ O gerador oficial de comandos ([RoboCupAtHome/CommandGenerator](https://github.c
 | `gpsr_commands.py`, `knowledge.py`, `__init__.py` | CommandGenerator, `eea62042201b8fac0127add831f2e2370c02b3c1` (16/04/2026), pasta `src/robocupathome_generator/` | `vendor/robocupathome_generator/` |
 | `maps/location_names.md`, `maps/room_names.md`, `names/names.md`, `objects/objects.md` | CompetitionTemplate, `af2972f0670afbb068701f1dc5281c0efac5045c` (01/04/2026) | `data/domain/` |
 
-Com `curl`, na raiz do repositório (Git Bash, Linux ou macOS):
+Para baixá-los, rode na raiz do repositório (Git Bash, Linux ou macOS):
 
 ```bash
-GEN=eea62042201b8fac0127add831f2e2370c02b3c1
-CT=af2972f0670afbb068701f1dc5281c0efac5045c
-for f in gpsr_commands.py knowledge.py __init__.py; do
-  curl -fL --create-dirs -o "vendor/robocupathome_generator/$f" \
-    "https://raw.githubusercontent.com/RoboCupAtHome/CommandGenerator/$GEN/src/robocupathome_generator/$f"
-done
-for f in maps/location_names.md maps/room_names.md names/names.md objects/objects.md; do
-  curl -fL --create-dirs -o "data/domain/$f" \
-    "https://raw.githubusercontent.com/RoboCupAtHome/CompetitionTemplate/$CT/$f"
-done
+bash scripts/baixar_terceiros.sh
 ```
 
 Os dois caminhos estão no `.gitignore`.
@@ -159,6 +188,8 @@ python -m tcc.run_experiment --consolidar   # results/metricas.json e results/di
 python -m tcc.report                        # results/relatorio_metricas.md
 ```
 
+A estabilidade é a razão entre a acurácia nas paráfrases e nos comandos canônicos (1 = sem mudança; abaixo de 1 = queda). Até a v1.0, o relatório mostrava a diferença em pontos percentuais; as novas execuções gravam os dois em `results/metricas.json` (o arquivo versionado, da v1.0, tem só a diferença).
+
 **7. Testes** (ambiente 3.12, com os arquivos de terceiros no lugar):
 
 ```bash
@@ -170,6 +201,10 @@ python -m pytest
 `data/parafrases_claude_registro.json` guarda as duas execuções do *workflow*: o *script* usado, as respostas de cada agente e o histórico de aprovações e reprovações.
 
 A única mudança em relação ao arquivo original está nos dois valores de `scriptPath`. Eles traziam o caminho local do *script* na máquina do autor e foram trocados por `<caminho local omitido>`.
+
+## Como citar
+
+Os dados de citação estão em [`CITATION.cff`](CITATION.cff); o GitHub mostra a referência pronta no botão "Cite this repository".
 
 ## Licença
 
